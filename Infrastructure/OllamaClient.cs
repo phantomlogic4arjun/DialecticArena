@@ -1,5 +1,6 @@
 
 using System.Net.Http.Json;
+using System.Text.Json;
 using DialecticArena.Models;
 
 namespace DialecticArena.Infrastructure;
@@ -11,8 +12,6 @@ public class OllamaClient : IModelClient
     private const string OllamaUrl =
         "http://localhost:11434/api/chat";
 
-    private const int MaxTokens = 150;
-
     public OllamaClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
@@ -22,7 +21,9 @@ public class OllamaClient : IModelClient
         string model,
         string systemPrompt,
         string userPrompt,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        int maxTokens = 150,
+        JsonElement? format = null)
     {
         var request = new
         {
@@ -42,9 +43,10 @@ public class OllamaClient : IModelClient
             },
             think = false,
             stream = false,
+            format,
             options = new
             {
-                num_predict = MaxTokens
+                num_predict = maxTokens
             }
         };
 

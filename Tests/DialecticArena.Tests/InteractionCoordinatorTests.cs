@@ -2,6 +2,7 @@
 using DialecticArena.Infrastructure;
 using DialecticArena.Interaction;
 using DialecticArena.Models;
+using System.Text.Json;
 
 namespace DialecticArena.Tests;
 
@@ -124,7 +125,9 @@ public class InteractionCoordinatorTests
             string model,
             string systemPrompt,
             string userPrompt,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            int maxTokens = 150,
+            JsonElement? format = null)
         {
             LastModel = model;
             LastSystemPrompt = systemPrompt;
