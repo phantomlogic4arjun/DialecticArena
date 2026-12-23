@@ -1,0 +1,287 @@
+
+:root {
+    --background: #0b1020;
+    --surface: #141b2d;
+    --surface-light: #1b253a;
+    --border: #29344b;
+    --text: #e8edf7;
+    --muted: #8995aa;
+    --accent: #a78bfa;
+    --agent-a: #60a5fa;
+    --agent-b: #c084fc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    line-height: 1.6;
+}
+
+header {
+    padding: 24px 6%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+.tagline {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+main {
+    width: min(900px, 92%);
+    margin: 45px auto;
+}
+
+.debate-setup {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+}
+
+h1 {
+    font-size: 25px;
+    margin: 0 0 5px;
+}
+
+.debate-setup p {
+    color: var(--muted);
+    margin: 0 0 22px;
+    font-size: 14px;
+}
+
+textarea {
+    width: 100%;
+    resize: vertical;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: var(--accent);
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+.controls label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+select {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#startButton {
+    background: var(--accent);
+    color: #171126;
+    margin-left: auto;
+}
+
+#stopButton {
+    background: #3b2635;
+    color: #fda4af;
+}
+
+.debate-section {
+    margin-top: 38px;
+}
+
+.debate-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.debate-heading h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+#status {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: right;
+}
+
+.transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 55px 20px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+}
+
+.turn-card {
+    width: 86%;
+    padding: 17px 20px;
+    border-radius: 13px;
+    animation: appear 0.3s ease-out;
+}
+
+.turn-card.agent-a {
+    align-self: flex-start;
+    background: #15253b;
+    border: 1px solid #29476a;
+    border-left: 3px solid var(--agent-a);
+}
+
+.turn-card.agent-b {
+    align-self: flex-end;
+    background: #271d37;
+    border: 1px solid #49345f;
+    border-right: 3px solid var(--agent-b);
+}
+
+.turn-heading {
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 2px;
+}
+
+.agent-a .turn-heading {
+    color: var(--agent-a);
+}
+
+.agent-b .turn-heading {
+    color: var(--agent-b);
+}
+
+.model-name {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.argument {
+    font-size: 14px;
+    line-height: 1.75;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.debate-topic {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 18px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 30px;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    .tagline {
+        display: none;
+    }
+
+    main {
+        margin: 25px auto;
+    }
+
+    .debate-setup {
+        padding: 20px;
+    }
+
+    .turn-card {
+        width: 96%;
+    }
+
+    #startButton {
+        margin-left: 0;
+    }
+
+    .debate-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #status {
+        text-align: left;
+    }
+}

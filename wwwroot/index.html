@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dialectic Arena</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="brand">DIALECTIC <span>ARENA</span></div>
+        <div class="tagline">Where ideas challenge ideas.</div>
+    </header>
+
+    <main>
+        <section class="debate-setup">
+            <h1>Start an Interaction</h1>
+            <p>Choose a topic and let two AI minds explore it together.</p>
+
+            <div class="controls">
+
+                <div class="form-group">
+                    <label for="topic">Conversation topic</label>
+                    <textarea
+                        id="topic"
+                        placeholder="What should the agents explore?"
+                        rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="interactionMode">Interaction mode</label>
+                    <select id="interactionMode">
+                        <option value="Adversarial">Adversarial Debate</option>
+                        <option value="Emergent">Emergent Interaction</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="responsesGroup">
+                    <label for="responsesPerAgent">Responses per agent</label>
+                    <select id="responsesPerAgent">
+                        <option value="2">2</option>
+                        <option value="3" selected>3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="maxTurnsGroup" hidden>
+                    <label for="maxTurns">Maximum responses (total)</label>
+                    <select id="maxTurns">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="30">30</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+
+                <div class="actions">
+                    <button id="startButton">Start</button>
+                    <button id="stopButton" disabled>Stop</button>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="debate-section">
+            <div class="debate-heading">
+                <h2>Live Interaction</h2>
+                <span id="status">Waiting for an interaction...</span>
+            </div>
+
+            <div id="transcript" class="transcript">
+                <div class="empty-state">
+                    Your conversation will appear here.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Dialectic Arena · Humans think. Agents explore.
+    </footer>
+
+    <script src="/app.js"></script>
+</body>
+</html>
+
