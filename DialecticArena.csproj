@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefaultItemExcludes>$(DefaultItemExcludes);Tools/**;Tests/**</DefaultItemExcludes>
+    <UserSecretsId>c03d041f-9ed5-48cf-8b7a-6f1df3ec1cb2</UserSecretsId>
   </PropertyGroup>
 
     <ItemGroup>

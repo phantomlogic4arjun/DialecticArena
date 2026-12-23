@@ -1,13 +1,14 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dialectic Arena</title>
     <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
 
     <header>
@@ -18,56 +19,126 @@
     <main>
 
         <section class="debate-setup">
+
             <h1>Start an Interaction</h1>
-            <p>Choose a topic and let two AI minds explore it together.</p>
 
             <div class="controls">
 
-                <div class="form-group">
-                    <label for="topic">Conversation topic</label>
-                    <textarea
-                        id="topic"
-                        placeholder="What should the agents explore?"
-                        rows="3"></textarea>
-                </div>
+                <div class="setup-grid">
 
-                <div class="form-group">
-                    <label for="interactionMode">Interaction mode</label>
-                    <select id="interactionMode">
-                        <option value="Adversarial">Adversarial Debate</option>
-                        <option value="Emergent">Emergent Interaction</option>
-                    </select>
-                </div>
+                    <div class="conversation-settings">
 
-                <div class="form-group" id="responsesGroup">
-                    <label for="responsesPerAgent">Responses per agent</label>
-                    <select id="responsesPerAgent">
-                        <option value="2">2</option>
-                        <option value="3" selected>3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                    </select>
-                </div>
+                        <div class="form-group">
+                            <label for="topic">Topic</label>
+                            <textarea
+                                id="topic"
+                                placeholder="Enter a topic..."
+                                rows="3"></textarea>
+                        </div>
 
-                <div class="form-group" id="maxTurnsGroup" hidden>
-                    <label for="maxTurns">Maximum responses (total)</label>
-                    <select id="maxTurns">
-                        <option value="10">10</option>
-                        <option value="20" selected>20</option>
-                        <option value="30">30</option>
-                        <option value="50">50</option>
-                    </select>
+                        <div class="conversation-options">
+
+                            <div class="form-group">
+                                <label for="interactionMode">Mode</label>
+                                <select id="interactionMode">
+                                    <option value="Adversarial">Adversarial Debate</option>
+                                    <option value="Emergent">Emergent Interaction</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="responsesGroup">
+                                <label for="responsesPerAgent">Responses</label>
+                                <select id="responsesPerAgent">
+                                    <option value="2">2</option>
+                                    <option value="3" selected>3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="maxTurnsGroup" hidden>
+                                <label for="maxTurns">Maximum responses</label>
+                                <select id="maxTurns">
+                                    <option value="10">10</option>
+                                    <option value="20" selected>20</option>
+                                    <option value="30">30</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="model-selection">
+
+                        <h2>Choose Model and Provider</h2>
+
+                        <div class="agent-models">
+
+                            <div class="form-group">
+                                <h3>Analyst</h3>
+
+                                <div class="model-fields">
+
+                                    <div>
+                                        <label for="analystProvider">Provider</label>
+                                        <select id="analystProvider">
+                                            <option value="Ollama">Local</option>
+                                            <option value="OpenRouter">Cloud</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label for="analystModel">Model</label>
+                                        <select id="analystModel">
+                                            <option value="qwen3:8b">Qwen 3 8B</option>
+                                        </select>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <h3>Challenger</h3>
+
+                                <div class="model-fields">
+
+                                    <div>
+                                        <label for="challengerProvider">Provider</label>
+                                        <select id="challengerProvider">
+                                            <option value="Ollama">Local</option>
+                                            <option value="OpenRouter">Cloud</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label for="challengerModel">Model</label>
+                                        <select id="challengerModel">
+                                            <option value="gemma3:4b">Gemma 3 4B</option>
+                                        </select>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <div class="actions">
-                    <button id="startButton">Start</button>
                     <button id="stopButton" disabled>Stop</button>
+                    <button id="startButton">Start Debate</button>
                 </div>
 
             </div>
+
         </section>
 
         <section class="debate-section">
+
             <div class="debate-heading">
                 <h2>Live Interaction</h2>
                 <span id="status">Waiting for an interaction...</span>
@@ -78,9 +149,8 @@
                     Your conversation will appear here.
                 </div>
             </div>
-        </section>
 
-        <!-- Discussion evaluation -->
+        </section>
 
         <section class="evaluation-section" id="evaluationSection" hidden>
 
@@ -94,7 +164,6 @@
             </div>
 
             <div id="evaluationStatus"></div>
-
             <div id="evaluationReport"></div>
 
         </section>
@@ -108,4 +177,6 @@
     <script src="/app.js"></script>
 
 </body>
+
 </html>
+

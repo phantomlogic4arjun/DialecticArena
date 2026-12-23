@@ -1,4 +1,5 @@
 
+
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using DialecticArena.Interaction;
@@ -43,7 +44,9 @@ public static class InteractionEndpoints
                     turn,
                     totalTurns,
                     transcript,
-                    request.Mode);
+                    request.Mode,
+                    analystModel: request.AnalystModel,
+                    challengerModel: request.ChallengerModel);
 
                 transcript.Add(debateTurn);
             }
@@ -61,6 +64,7 @@ public static class InteractionEndpoints
         // ------------------------------------------
         // POST /api/debate/evaluate
         // ------------------------------------------
+
         app.MapPost("/api/debate/evaluate", async (
             [FromBody] EvaluationRequest request,
             HttpContext context,
@@ -133,44 +137,75 @@ public static class InteractionEndpoints
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    var debateTurn = await coordinator.GenerateTurnAsync(
+                    var isAnalyst = turn % 2 != 0;
+
+                    var agentName = isAnalyst
+                        ? "The Analyst"
+                        : "The Challenger";
+
+                    var selectedModel = isAnalyst
+                        ? request.AnalystModel
+                        : request.ChallengerModel;
+
+                    var modelName = selectedModel?.Model
+                        ?? (isAnalyst ? "qwen3:8b" : "gemma3:4b");
+
+                    await WriteEventAsync(
+                        context,
+                        new
+                        {
+                            type = "start",
+                            turn,
+                            agent = agentName,
+                            model = modelName
+                        },
+                        cancellationToken);
+
+                    var debateTurn = await coordinator.StreamTurnAsync(
                         request.Topic,
                         turn,
                         totalTurns,
                         transcript,
                         request.Mode,
-                        cancellationToken);
+                        async chunk =>
+                        {
+                            await WriteEventAsync(
+                                context,
+                                new
+                                {
+                                    type = "token",
+                                    turn,
+                                    content = chunk
+                                },
+                                cancellationToken);
+                        },
+                        cancellationToken,
+                        request.AnalystModel,
+                        request.ChallengerModel);
 
                     transcript.Add(debateTurn);
 
-                    var payload = new
-                    {
-                        type = "turn",
-                        turn = debateTurn.Turn,
-                        agent = debateTurn.Agent,
-                        model = debateTurn.Model,
-                        argument = debateTurn.Argument
-                    };
-
-                    await context.Response.WriteAsync(
-                        $"data: {JsonSerializer.Serialize(payload)}\n\n",
-                        cancellationToken);
-
-                    await context.Response.Body.FlushAsync(
+                    await WriteEventAsync(
+                        context,
+                        new
+                        {
+                            type = "turn_completed",
+                            turn = debateTurn.Turn,
+                            agent = debateTurn.Agent,
+                            model = debateTurn.Model,
+                            argument = debateTurn.Argument
+                        },
                         cancellationToken);
                 }
 
-                var completedPayload = new
-                {
-                    type = "completed",
-                    totalTurns = transcript.Count
-                };
-
-                await context.Response.WriteAsync(
-                    $"data: {JsonSerializer.Serialize(completedPayload)}\n\n",
+                await WriteEventAsync(
+                    context,
+                    new
+                    {
+                        type = "completed",
+                        totalTurns = transcript.Count
+                    },
                     cancellationToken);
-
-                await context.Response.Body.FlushAsync(cancellationToken);
             }
             catch (OperationCanceledException)
             {
@@ -180,18 +215,32 @@ public static class InteractionEndpoints
             {
                 if (!cancellationToken.IsCancellationRequested)
                 {
-                    var errorPayload = new
-                    {
-                        type = "error",
-                        message = ex.Message
-                    };
-
-                    await context.Response.WriteAsync(
-                        $"data: {JsonSerializer.Serialize(errorPayload)}\n\n");
-
-                    await context.Response.Body.FlushAsync();
+                    await WriteEventAsync(
+                        context,
+                        new
+                        {
+                            type = "error",
+                            message = ex.Message
+                        },
+                        CancellationToken.None);
                 }
             }
         });
     }
+
+    private static async Task WriteEventAsync(
+        HttpContext context,
+        object payload,
+        CancellationToken cancellationToken)
+    {
+        var json = JsonSerializer.Serialize(payload);
+
+        await context.Response.WriteAsync(
+            $"data: {json}\n\n",
+            cancellationToken);
+
+        await context.Response.Body.FlushAsync(cancellationToken);
+    }
 }
+
+

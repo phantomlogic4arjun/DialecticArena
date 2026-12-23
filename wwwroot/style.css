@@ -1,5 +1,4 @@
 
-
 :root {
     --background: #faf9f6;
     --surface: #ffffff;
@@ -26,6 +25,8 @@ body {
     line-height: 1.7;
 }
 
+/* Header */
+
 header {
     padding: 22px 6%;
     border-bottom: 1px solid var(--border);
@@ -51,10 +52,14 @@ header {
     font-size: 12px;
 }
 
+/* Main layout */
+
 main {
     width: min(900px, 92%);
     margin: 42px auto;
 }
+
+/* Interaction setup */
 
 .debate-setup {
     background: var(--surface);
@@ -66,14 +71,28 @@ main {
 h1 {
     font-size: 23px;
     font-weight: 650;
-    margin: 0 0 5px;
+    margin: 0 0 22px;
 }
 
-.debate-setup p {
-    color: var(--muted);
-    margin: 0 0 22px;
-    font-size: 13px;
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin-top: 0;
 }
+
+.form-group {
+    min-width: 0;
+}
+
+.controls label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+/* Topic */
 
 textarea {
     width: 100%;
@@ -82,30 +101,29 @@ textarea {
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 14px;
+    padding: 12px;
     font: inherit;
     font-size: 14px;
     outline: none;
 }
 
-textarea:focus {
+textarea:focus,
+select:focus {
     border-color: #c9c2d8;
 }
 
-.controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 16px;
-    flex-wrap: wrap;
-}
+/* Conversation settings */
 
-.controls label {
-    color: var(--muted);
-    font-size: 12px;
+.conversation-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
 }
 
 select {
+    width: 100%;
+    min-width: 0;
     background: #fdfdfc;
     color: var(--text);
     border: 1px solid var(--border);
@@ -115,10 +133,71 @@ select {
     font-size: 13px;
 }
 
+/* Model selection */
+
+.model-selection {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+.model-selection h2 {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0 0 14px;
+}
+
+.agent-models {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.agent-models > .form-group {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px;
+}
+
+.agent-models h3 {
+    font-size: 14px;
+    font-weight: 650;
+    margin: 0 0 12px;
+}
+
+.agent-models > .form-group:first-child h3 {
+    color: var(--agent-a);
+}
+
+.agent-models > .form-group:last-child h3 {
+    color: var(--agent-b);
+}
+
+.model-fields {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 10px;
+}
+
+.model-fields > div {
+    min-width: 0;
+}
+
+/* Action buttons */
+
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 17px;
+}
+
 button {
     border: 1px solid transparent;
     border-radius: 7px;
-    padding: 10px 17px;
+    padding: 9px 17px;
     font: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -136,9 +215,9 @@ button:disabled {
 }
 
 #startButton {
-    background: #8c80b5;
+    background: var(--accent);
     color: #ffffff;
-    margin-left: auto;
+    min-width: 135px;
 }
 
 #stopButton {
@@ -146,6 +225,13 @@ button:disabled {
     color: #a47f7a;
     border-color: #f0e9e6;
 }
+
+#maxTurnsGroup[hidden],
+#evaluationSection[hidden] {
+    display: none !important;
+}
+
+/* Live interaction */
 
 .debate-section {
     margin-top: 36px;
@@ -425,12 +511,16 @@ button:disabled {
     white-space: pre-wrap;
 }
 
+/* Footer */
+
 footer {
     text-align: center;
     color: var(--muted);
     font-size: 11px;
     padding: 28px;
 }
+
+/* Animations */
 
 @keyframes appear {
     from {
@@ -443,6 +533,8 @@ footer {
         transform: translateY(0);
     }
 }
+
+/* Responsive layout */
 
 @media (max-width: 600px) {
     header {
@@ -461,12 +553,20 @@ footer {
         padding: 20px;
     }
 
-    .turn-card {
-        width: 96%;
+    .agent-models {
+        grid-template-columns: 1fr;
     }
 
-    #startButton {
-        margin-left: 0;
+    .conversation-options {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .model-fields {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .turn-card {
+        width: 96%;
     }
 
     .debate-heading {
@@ -490,12 +590,13 @@ footer {
     .participant-evaluation {
         padding: 14px;
     }
+
+    .actions {
+        justify-content: flex-end;
+    }
 }
 
-
-/* ==========================================
-   PDF EXPORT / PRINT LAYOUT
-   ========================================== */
+/* PDF export */
 
 .evaluation-actions {
     display: flex;
@@ -518,6 +619,8 @@ footer {
 #pdfExportDocument {
     display: none;
 }
+
+/* PDF print layout */
 
 @media print {
     @page {
@@ -748,3 +851,4 @@ footer {
         width: 100%;
     }
 }
+

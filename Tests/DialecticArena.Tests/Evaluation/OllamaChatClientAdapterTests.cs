@@ -51,5 +51,21 @@ public class OllamaChatClientAdapterTests
 
             return Task.FromResult("Fake response");
         }
+
+        public async Task StreamAsync(
+            string model,
+            string systemPrompt,
+            string userPrompt,
+            Func<string, Task> onToken,
+            CancellationToken cancellationToken = default,
+            int maxTokens = 150)
+        {
+            LastModel = model;
+            LastSystemPrompt = systemPrompt;
+            LastUserPrompt = userPrompt;
+
+            await onToken("Fake response");
+        }
     }
 }
+

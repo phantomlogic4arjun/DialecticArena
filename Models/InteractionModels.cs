@@ -7,7 +7,9 @@ public record DebateRequest(
     string Topic,
     InteractionMode Mode = InteractionMode.Adversarial,
     int? ResponsesPerAgent = 3,
-    int? MaxTurns = 20
+    int? MaxTurns = 20,
+    ModelSelection? AnalystModel = null,
+    ModelSelection? ChallengerModel = null
 );
 
 public record OllamaResponse(OllamaMessage? Message);
@@ -26,3 +28,4 @@ public record EvaluationRequest(
     InteractionMode Mode,
     List<DebateTurn> Turns
 );
+

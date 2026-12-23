@@ -1,4 +1,5 @@
 
+
 const topicInput = document.getElementById("topic");
 const interactionModeInput = document.getElementById("interactionMode");
 const responsesInput = document.getElementById("responsesPerAgent");
@@ -6,6 +7,12 @@ const maxTurnsInput = document.getElementById("maxTurns");
 
 const responsesGroup = document.getElementById("responsesGroup");
 const maxTurnsGroup = document.getElementById("maxTurnsGroup");
+
+const analystProviderInput = document.getElementById("analystProvider");
+const analystModelInput = document.getElementById("analystModel");
+
+const challengerProviderInput = document.getElementById("challengerProvider");
+const challengerModelInput = document.getElementById("challengerModel");
 
 const startButton = document.getElementById("startButton");
 const stopButton = document.getElementById("stopButton");
@@ -22,6 +29,190 @@ const evaluationReport = document.getElementById("evaluationReport");
 let controller = null;
 let completedInteraction = null;
 let latestEvaluationReport = null;
+
+// Visual text streaming
+let pendingText = "";
+let typingTimer = null;
+
+// --------------------------------------------------
+// Model catalogue
+// --------------------------------------------------
+
+const modelCatalogues = {
+    Ollama: null,
+    OpenRouter: null
+};
+
+const modelCatalogueErrors = {
+    Ollama: null,
+    OpenRouter: null
+};
+
+const modelCatalogueUrls = {
+    Ollama: "/api/models/ollama",
+    OpenRouter: "/api/models/openrouter"
+};
+
+async function fetchModelCatalogue(provider) {
+    if (modelCatalogues[provider] !== null) {
+        return modelCatalogues[provider];
+    }
+
+    const response = await fetch(modelCatalogueUrls[provider]);
+
+    if (!response.ok) {
+        throw new Error(
+            `${provider} catalogue returned HTTP ${response.status}`
+        );
+    }
+
+    const models = await response.json();
+
+    if (!Array.isArray(models)) {
+        throw new Error(`Invalid model catalogue returned by ${provider}.`);
+    }
+
+    modelCatalogues[provider] = models;
+
+    return models;
+}
+
+function populateModelSelect(selectElement, provider, preferredModel) {
+    const models = modelCatalogues[provider];
+
+    selectElement.replaceChildren();
+
+    if (!models || models.length === 0) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No models available";
+        selectElement.appendChild(option);
+        selectElement.disabled = true;
+        return;
+    }
+
+    for (const model of models) {
+        if (!model.id) {
+            continue;
+        }
+
+        const option = document.createElement("option");
+
+        // Preserve the actual model ID for API requests.
+        option.value = model.id;
+
+        // Display only the short, readable name.
+        option.textContent = model.name || model.id;
+
+        selectElement.appendChild(option);
+    }
+
+    selectElement.disabled = selectElement.options.length === 0;
+
+    if (selectElement.disabled) {
+        return;
+    }
+
+    const preferredOption = Array.from(selectElement.options)
+        .find(option => option.value === preferredModel);
+
+    if (preferredOption) {
+        selectElement.value = preferredModel;
+    } else {
+        selectElement.selectedIndex = 0;
+    }
+}
+
+async function changeAgentProvider(
+    providerSelect,
+    modelSelect,
+    preferredModel
+) {
+    const provider = providerSelect.value;
+
+    modelSelect.disabled = true;
+    modelSelect.replaceChildren();
+
+    const loadingOption = document.createElement("option");
+    loadingOption.textContent = "Loading models...";
+    loadingOption.value = "";
+    modelSelect.appendChild(loadingOption);
+
+    try {
+        await fetchModelCatalogue(provider);
+
+        modelCatalogueErrors[provider] = null;
+
+        populateModelSelect(
+            modelSelect,
+            provider,
+            preferredModel
+        );
+
+    } catch (error) {
+        console.error(`Failed to load ${provider} models:`, error);
+
+        modelCatalogueErrors[provider] = error.message;
+
+        modelSelect.replaceChildren();
+
+        const errorOption = document.createElement("option");
+        errorOption.value = "";
+        errorOption.textContent = "Unable to load models";
+
+        modelSelect.appendChild(errorOption);
+        modelSelect.disabled = true;
+    }
+}
+
+async function initializeModelSelectors() {
+    const providers = ["Ollama", "OpenRouter"];
+
+    await Promise.all(
+        providers.map(async provider => {
+            try {
+                await fetchModelCatalogue(provider);
+                modelCatalogueErrors[provider] = null;
+            } catch (error) {
+                console.error(
+                    `Failed to load ${provider} models:`,
+                    error
+                );
+
+                modelCatalogueErrors[provider] = error.message;
+            }
+        })
+    );
+
+    populateModelSelect(
+        analystModelInput,
+        analystProviderInput.value,
+        "qwen3:8b"
+    );
+
+    populateModelSelect(
+        challengerModelInput,
+        challengerProviderInput.value,
+        "gemma3:4b"
+    );
+}
+
+analystProviderInput.addEventListener("change", () => {
+    changeAgentProvider(
+        analystProviderInput,
+        analystModelInput
+    );
+});
+
+challengerProviderInput.addEventListener("change", () => {
+    changeAgentProvider(
+        challengerProviderInput,
+        challengerModelInput
+    );
+});
+
+// Load both catalogues when the page opens.
+initializeModelSelectors();
 
 // --------------------------------------------------
 // Mode selection
@@ -71,7 +262,7 @@ function addTurn(data) {
 
     const argument = document.createElement("p");
     argument.className = "argument";
-    argument.textContent = data.argument;
+    argument.textContent = "";
 
     card.append(heading, model, argument);
     transcript.appendChild(card);
@@ -79,6 +270,59 @@ function addTurn(data) {
     card.scrollIntoView({
         behavior: "smooth",
         block: "end"
+    });
+
+    return argument;
+}
+
+// --------------------------------------------------
+// Gradual text display
+// --------------------------------------------------
+
+function queueGeneratedText(element, content) {
+    pendingText += content;
+
+    if (typingTimer !== null) {
+        return;
+    }
+
+    typingTimer = setInterval(() => {
+        if (pendingText.length === 0) {
+            clearInterval(typingTimer);
+            typingTimer = null;
+            return;
+        }
+
+        // Reveal 2 characters every 20 milliseconds.
+        const nextText = pendingText.substring(0, 2);
+        pendingText = pendingText.substring(2);
+
+        element.textContent += nextText;
+
+        // Maintain 300px of space below the latest text.
+        const bottomPadding = 300;
+        const elementBottom = element.getBoundingClientRect().bottom;
+
+        const targetPosition =
+            window.scrollY + elementBottom -
+            window.innerHeight + bottomPadding;
+
+        window.scrollTo({
+            top: Math.max(0, targetPosition),
+            behavior: "auto"
+        });
+
+    }, 20);
+}
+
+function waitForTextQueue() {
+    return new Promise(resolve => {
+        const checkQueue = setInterval(() => {
+            if (pendingText.length === 0 && typingTimer === null) {
+                clearInterval(checkQueue);
+                resolve();
+            }
+        }, 20);
     });
 }
 
@@ -238,7 +482,6 @@ function renderEvaluationReport(report) {
 
     evaluationReport.appendChild(evaluatedAt);
 
-    // Individual participant evaluations.
     const participantsSection = createElement(
         "section",
         "report-section"
@@ -256,7 +499,6 @@ function renderEvaluationReport(report) {
 
     evaluationReport.appendChild(participantsSection);
 
-    // Overall interaction evaluation.
     const interaction = report.interaction;
 
     if (interaction) {
@@ -339,7 +581,6 @@ async function evaluateInteraction() {
     evaluateButton.disabled = true;
     evaluateButton.textContent = "Evaluating...";
 
-    // A previous evaluation is no longer considered current.
     latestEvaluationReport = null;
     exportPdfButton.disabled = true;
 
@@ -410,7 +651,6 @@ function createPdfDocument() {
     const documentRoot = createElement("div", "pdf-document");
     documentRoot.id = "pdfExportDocument";
 
-    // Report heading.
     const header = createElement("header", "pdf-header");
 
     header.appendChild(
@@ -459,7 +699,6 @@ function createPdfDocument() {
     header.appendChild(metadata);
     documentRoot.appendChild(header);
 
-    // Full discussion transcript.
     const transcriptContent = createElement("div", "pdf-transcript");
 
     const transcriptCopy = transcript.cloneNode(true);
@@ -470,14 +709,12 @@ function createPdfDocument() {
         createPrintSection("1. Discussion transcript", transcriptContent)
     );
 
-    // Full evaluation report.
     const evaluationCopy = evaluationReport.cloneNode(true);
 
     documentRoot.appendChild(
         createPrintSection("2. Discussion evaluation", evaluationCopy)
     );
 
-    // Closing note.
     const disclaimer = createElement(
         "p",
         "pdf-disclaimer",
@@ -523,7 +760,6 @@ function exportPdf() {
 
     window.print();
 
-    // Restore the original title if the browser does not fire afterprint.
     window.setTimeout(() => {
         if (document.getElementById("pdfExportDocument")) {
             cleanup();
@@ -544,9 +780,29 @@ async function startDebate() {
         return;
     }
 
+    if (
+        analystModelInput.disabled ||
+        challengerModelInput.disabled ||
+        !analystModelInput.value ||
+        !challengerModelInput.value
+    ) {
+        alert("Please select an available model for both agents.");
+        return;
+    }
+
     const requestBody = {
         topic: topic,
-        mode: mode
+        mode: mode,
+
+        analystModel: {
+            provider: analystProviderInput.value,
+            model: analystModelInput.value
+        },
+
+        challengerModel: {
+            provider: challengerProviderInput.value,
+            model: challengerModelInput.value
+        }
     };
 
     if (mode === "Adversarial") {
@@ -555,7 +811,6 @@ async function startDebate() {
         requestBody.maxTurns = Number(maxTurnsInput.value);
     }
 
-    // Reset previous interaction and evaluation.
     completedInteraction = null;
     latestEvaluationReport = null;
 
@@ -579,9 +834,16 @@ async function startDebate() {
 
     transcript.append(topicHeading, modeHeading);
 
-    // Store the structured transcript as turns arrive.
     const turns = [];
     let interactionCompleted = false;
+
+    // Reset visual streaming state for each new interaction.
+    pendingText = "";
+
+    if (typingTimer !== null) {
+        clearInterval(typingTimer);
+        typingTimer = null;
+    }
 
     controller = new AbortController();
 
@@ -616,13 +878,16 @@ async function startDebate() {
         const decoder = new TextDecoder();
 
         let buffer = "";
+        let activeArgument = null;
 
         while (true) {
             const { value, done } = await reader.read();
 
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
+            if (done) {
+                buffer += decoder.decode();
+            } else {
+                buffer += decoder.decode(value, { stream: true });
+            }
 
             const events = buffer.split("\n\n");
             buffer = events.pop();
@@ -636,7 +901,26 @@ async function startDebate() {
 
                 const data = JSON.parse(line.substring(6));
 
-                if (data.type === "turn") {
+                if (data.type === "start") {
+                    activeArgument = addTurn({
+                        turn: data.turn,
+                        agent: data.agent,
+                        model: data.model
+                    });
+
+                    updateStatus(
+                        `${data.agent} is thinking...`
+                    );
+
+                } else if (data.type === "token") {
+                    if (activeArgument) {
+                        queueGeneratedText(activeArgument, data.content);
+                    }
+
+                } else if (data.type === "turn_completed") {
+                    // Finish displaying this response before the next turn.
+                    await waitForTextQueue();
+
                     turns.push({
                         turn: data.turn,
                         agent: data.agent,
@@ -644,7 +928,7 @@ async function startDebate() {
                         argument: data.argument
                     });
 
-                    addTurn(data);
+                    activeArgument = null;
 
                     updateStatus(
                         `${data.agent} has responded. Waiting for next turn...`
@@ -661,9 +945,13 @@ async function startDebate() {
                     throw new Error(data.message);
                 }
             }
+
+            if (done) break;
         }
 
-        // Only make evaluation available after normal completion.
+        // Ensure all remaining visual text has appeared.
+        await waitForTextQueue();
+
         if (interactionCompleted && turns.length > 0) {
             completedInteraction = {
                 topic: topic,
@@ -722,3 +1010,7 @@ stopButton.addEventListener("click", stopDebate);
 evaluateButton.addEventListener("click", evaluateInteraction);
 
 exportPdfButton.addEventListener("click", exportPdf);
+
+
+
+
