@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using DialecticArena.Interaction;
 using DialecticArena.Models;
+using DialecticArena.Evaluation;
 
 namespace DialecticArena.Api;
 
@@ -55,6 +56,39 @@ public static class InteractionEndpoints
                 TotalTurns = transcript.Count,
                 Turns = transcript
             });
+        });
+
+        // ------------------------------------------
+        // POST /api/debate/evaluate
+        // ------------------------------------------
+        app.MapPost("/api/debate/evaluate", async (
+            [FromBody] EvaluationRequest request,
+            HttpContext context,
+            DialecticEvaluator evaluator) =>
+        {
+            if (string.IsNullOrWhiteSpace(request.Topic))
+            {
+                return Results.BadRequest(new
+                {
+                    Error = "Topic cannot be empty."
+                });
+            }
+
+            if (request.Turns is null || request.Turns.Count == 0)
+            {
+                return Results.BadRequest(new
+                {
+                    Error = "The transcript cannot be empty."
+                });
+            }
+
+            var report = await evaluator.EvaluateAsync(
+                request.Topic,
+                request.Mode.ToString(),
+                request.Turns,
+                context.RequestAborted);
+
+            return Results.Ok(report);
         });
 
         // ------------------------------------------

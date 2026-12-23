@@ -43,12 +43,10 @@ public class DialecticEvaluator
             systemPrompt,
             userPrompt,
             cancellationToken,
-            maxTokens: 2000,
+            maxTokens: 4000,
             format: EvaluationJsonSchema.Schema);
 
-        Console.WriteLine("\n--- RAW EVALUATOR RESPONSE ---");
-        Console.WriteLine(response);
-        Console.WriteLine("--- END RAW RESPONSE ---\n");
+
 
         var json = ExtractJson(response);
 

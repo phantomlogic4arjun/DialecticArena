@@ -20,3 +20,9 @@ public record DebateTurn(
     string Model,
     string Argument
 );
+
+public record EvaluationRequest(
+    string Topic,
+    InteractionMode Mode,
+    List<DebateTurn> Turns
+);

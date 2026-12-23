@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,6 +16,7 @@
     </header>
 
     <main>
+
         <section class="debate-setup">
             <h1>Start an Interaction</h1>
             <p>Choose a topic and let two AI minds explore it together.</p>
@@ -77,6 +79,26 @@
                 </div>
             </div>
         </section>
+
+        <!-- Discussion evaluation -->
+
+        <section class="evaluation-section" id="evaluationSection" hidden>
+
+            <div class="evaluation-heading">
+                <h2>Discussion Evaluation</h2>
+
+                <div class="evaluation-actions">
+                    <button id="evaluateButton">Evaluate Discussion</button>
+                    <button id="exportPdfButton" disabled>Export PDF</button>
+                </div>
+            </div>
+
+            <div id="evaluationStatus"></div>
+
+            <div id="evaluationReport"></div>
+
+        </section>
+
     </main>
 
     <footer>
@@ -84,6 +106,6 @@
     </footer>
 
     <script src="/app.js"></script>
+
 </body>
 </html>
-
